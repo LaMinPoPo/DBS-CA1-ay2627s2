@@ -178,3 +178,48 @@ BEGIN
 
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION get_reviews(
+    p_member_id INTEGER
+)
+RETURNS TABLE (
+    review_id INTEGER,
+    product_id INTEGER,
+    product_name VARCHAR(255),
+    sale_order_item_id INTEGER,
+    rating INTEGER,
+    review_text TEXT,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    -- 1. Validate member
+    IF NOT EXISTS (
+        SELECT 1
+        FROM member
+        WHERE id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Member does not exist.';
+    END IF;
+
+    -- 2. Retrieve all reviews belonging to the member
+    RETURN QUERY
+    SELECT
+        pr.id,
+        pr.product_id,
+        p.name,
+        pr.sale_order_item_id,
+        pr.rating,
+        pr.review_text,
+        pr.created_at,
+        pr.updated_at
+    FROM product_review pr
+    JOIN product p
+        ON pr.product_id = p.id
+    WHERE pr.member_id = p_member_id
+    ORDER BY pr.created_at DESC, pr.id DESC;
+
+END;
+$$;
