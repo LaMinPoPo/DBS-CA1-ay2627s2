@@ -17,4 +17,7 @@ router.put("/update/:id", verifyToken, reviewController.updateReview);
 // Delete a review
 router.delete("/delete/:id", verifyToken, reviewController.deleteReview);
 
+// Retrieve eligible purchases for review creation
+router.get("/eligible-purchases", verifyToken, reviewController.getEligiblePurchases);
+
 module.exports = router;
