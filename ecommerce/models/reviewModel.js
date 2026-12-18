@@ -46,11 +46,27 @@ const getReviews = async (memberId) => {
 
   return result.rows;
 };
+// Retrieve eligible purchases for review creation
+const getEligiblePurchases = async (memberId) => {
+    const result = await query(
+        `SELECT
+            sale_order_item_id,
+            sale_order_id,
+            product_id,
+            product_name,
+            order_datetime::TEXT AS order_datetime,
+            quantity
+         FROM public.get_eligible_purchases($1)`,
+        [memberId]
+    );
 
+    return result.rows;
+};
 
 module.exports = {
-  createReview,
-  updateReview,
-  deleteReview,
-  getReviews
+    createReview,
+    updateReview,
+    deleteReview,
+    getReviews,
+    getEligiblePurchases
 };
