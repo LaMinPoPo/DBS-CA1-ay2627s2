@@ -97,9 +97,27 @@ const getReviews = async (req, res) => {
   }
 };
 
+// Retrieve eligible purchases belonging to the authenticated member
+const getEligiblePurchases = async (req, res) => {
+    try {
+        const memberId = req.user.id;
+
+        const purchases = await reviewModel.getEligiblePurchases(memberId);
+
+        res.json({
+            success: true,
+            purchases
+        });
+
+    } catch (err) {
+        return handleReviewError(err, res);
+    }
+};
+
 module.exports = {
-  createReview,
-  updateReview,
-  deleteReview,
-  getReviews
+    createReview,
+    updateReview,
+    deleteReview,
+    getReviews,
+    getEligiblePurchases
 };
