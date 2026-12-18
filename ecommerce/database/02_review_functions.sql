@@ -223,3 +223,56 @@ BEGIN
 
 END;
 $$;
+
+-- ==================================================
+-- 5. Retrieve eligible purchases for review creation
+-- ==================================================
+
+CREATE OR REPLACE FUNCTION get_eligible_purchases(
+    p_member_id INTEGER
+)
+RETURNS TABLE (
+    sale_order_item_id INTEGER,
+    sale_order_id INTEGER,
+    product_id INTEGER,
+    product_name VARCHAR(255),
+    order_datetime TIMESTAMP,
+    quantity NUMERIC
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    -- 1. Validate member
+    IF NOT EXISTS (
+        SELECT 1
+        FROM member
+        WHERE id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Member does not exist.';
+    END IF;
+
+    -- 2. Retrieve completed purchases without reviews
+    RETURN QUERY
+    SELECT
+        soi.id,
+        so.id,
+        p.id,
+        p.name,
+        so.order_datetime,
+        soi.quantity
+    FROM sale_order_item soi
+    JOIN sale_order so
+        ON soi.sale_order_id = so.id
+    JOIN product p
+        ON soi.product_id = p.id
+    WHERE so.member_id = p_member_id
+      AND so.status = 'COMPLETED'
+      AND NOT EXISTS (
+          SELECT 1
+          FROM product_review pr
+          WHERE pr.sale_order_item_id = soi.id
+      )
+    ORDER BY so.order_datetime DESC, soi.id DESC;
+
+END;
+$$;
