@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Write a Review – HydroMax Shop</title>
+    <link rel="stylesheet" href="/product/retrieve/style.css" />
+    <link rel="stylesheet" href="/review/create/style.css" />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <span class="nav-icon">💧</span>
+        <span>HydroMax Shop</span>
+      </div>
+
+      <div class="nav-links">
+        <span class="nav-welcome">
+          Welcome, <strong id="navUsername">User</strong>
+        </span>
+
+        <a href="/product/retrieve" class="nav-link">Products</a>
+        <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+        <a href="/review/create" class="nav-link">Write a Review</a>
+
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-header-inner">
+        <h1>Write a Review</h1>
+        <p>Share your experience with your purchased products</p>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Message -->
+      <div id="message" class="message hidden"></div>
+
+      <!-- Create Review Form -->
+      <div class="review-form-card">
+        <form id="createReviewForm">
+          <!-- Eligible Purchase -->
+          <div class="form-group">
+            <label for="saleOrderItemId">Completed Purchase</label>
+
+            <select id="saleOrderItemId">
+              <option value="">Loading eligible purchases...</option>
+            </select>
+
+            <small>
+              Only completed purchases that have not been reviewed are
+              displayed.
+            </small>
+          </div>
+
+          <!-- Rating -->
+          <fieldset class="form-group rating-group">
+            <legend>Rating</legend>
+
+            <div class="star-rating">
+              <input type="radio" id="star1" name="rating" value="1" />
+              <label for="star1" aria-label="1 star" title="Very Poor">★</label>
+
+              <input type="radio" id="star2" name="rating" value="2" />
+              <label for="star2" aria-label="2 stars" title="Poor">★</label>
+
+              <input type="radio" id="star3" name="rating" value="3" />
+              <label for="star3" aria-label="3 stars" title="Average">★</label>
+
+              <input type="radio" id="star4" name="rating" value="4" />
+              <label for="star4" aria-label="4 stars" title="Good">★</label>
+
+              <input type="radio" id="star5" name="rating" value="5" />
+              <label for="star5" aria-label="5 stars" title="Excellent"
+                >★</label
+              >
+            </div>
+
+            <small id="ratingText" aria-live="polite">
+              Click a star to rate your experience.
+            </small>
+          </fieldset>
+
+          <!-- Review Text -->
+          <div class="form-group">
+            <label for="reviewText">Review Text</label>
+
+            <textarea
+              id="reviewText"
+              rows="6"
+              placeholder="Share your experience with this product..."
+            ></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn-submit" disabled>
+              Submit Review
+            </button>
+
+            <a href="/review/retrieve/all" class="btn-cancel"> Cancel </a>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
+    </footer>
+
+    <script src="/review/create/script.js"></script>
+  </body>
+</html>
