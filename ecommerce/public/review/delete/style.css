@@ -1,0 +1,63 @@
+/* Deletion warning container */
+.delete-warning {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 28px;
+}
+
+/* Warning heading */
+.delete-warning h2 {
+    color: #b91c1c;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 0 10px;
+}
+
+/* Warning description */
+.delete-warning p {
+    color: #991b1b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Read-only rating label */
+.field-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* Read-only star rating */
+.readonly-stars {
+    font-size: 32px;
+    color: #d97706;
+    letter-spacing: 4px;
+    line-height: 1.4;
+}
+
+/* Read-only review text */
+.review-form-card textarea[readonly] {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: default;
+    resize: none;
+}
+
+/* Delete button */
+.btn-delete-review {
+    background-color: #dc2626;
+}
+
+/* Delete button hover */
+.btn-delete-review:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+/* Disabled delete button */
+.btn-delete-review:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
