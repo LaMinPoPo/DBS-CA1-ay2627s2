@@ -319,3 +319,196 @@ body {
 
 .no-results-icon { font-size: 3rem; margin-bottom: 12px; }
 .no-results h3 { font-size: 1.1rem; margin-bottom: 6px; color: #555; }
+
+/* =============================================================
+   Product Review Section
+   ============================================================= */
+
+.review-section {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.review-section h2 {
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.review-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.review-card h3 {
+    color: #1e293b;
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.review-rating {
+    color: #f59e0b;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.review-card p {
+    line-height: 1.6;
+}
+
+/* =============================================================
+   Review Comments Section
+   ============================================================= */
+
+.comments-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.comments-section h4 {
+    margin-bottom: 12px;
+    color: #334155;
+}
+
+.comment-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.comment-card strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.comment-card p {
+    margin-top: 6px;
+    margin-bottom: 6px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.comment-date {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.comment-replies {
+    margin-top: 10px;
+    margin-left: 8px;
+    padding-left: 12px;
+    border-left: 2px solid #cbd5e1;
+}
+
+/* =============================================================
+   Comment and Reply Forms
+   ============================================================= */
+
+.comment-form {
+    margin-top: 20px;
+    padding: 16px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.comment-form h4 {
+    margin-bottom: 10px;
+    color: #334155;
+}
+
+.comment-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.comment-input:focus {
+    outline: 2px solid #2176ae;
+    border-color: #2176ae;
+}
+
+.comment-submit {
+    margin-top: 10px;
+    padding: 10px 18px;
+    background-color: #2176ae;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.comment-submit:hover {
+    background-color: #15577e;
+}
+
+.comment-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.comment-message {
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+/* =============================================================
+   Reply Button
+   ============================================================= */
+
+.reply-button {
+    margin-top: 8px;
+    padding: 6px 12px;
+    background-color: transparent;
+    color: #2176ae;
+    border: 1px solid #2176ae;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.reply-button:hover {
+    background-color: #2176ae;
+    color: white;
+}
+
+.comment-card .comment-form {
+    margin-top: 12px;
+}
+
+/* =============================================================
+   View Product and Reviews Button
+   ============================================================= */
+
+.btn-view-product {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: white;
+    color: #2176ae;
+    border: 1px solid #2176ae;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-view-product:hover {
+    background-color: #2176ae;
+    color: white;
+}
