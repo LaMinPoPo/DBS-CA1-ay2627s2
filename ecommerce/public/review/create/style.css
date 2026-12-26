@@ -1,0 +1,190 @@
+/* Review form container */
+.review-form-card {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 32px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Form field layout */
+.review-form-card .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+/* Form labels */
+.review-form-card label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Dropdowns and textarea */
+.review-form-card select,
+.review-form-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  color: #334155;
+}
+
+/* Focus effect */
+.review-form-card select:focus,
+.review-form-card textarea:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+/* Review text area */
+.review-form-card textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Helper text */
+.review-form-card small {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* Rating fieldset */
+.rating-group {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Rating heading */
+.rating-group legend {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+/* Star rating layout */
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Visually hide radio buttons but retain keyboard access */
+.star-rating input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Default star appearance */
+.review-form-card .star-rating label {
+  font-size: 36px;
+  line-height: 1.2;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+/* Selected stars */
+.review-form-card .star-rating label.selected {
+  color: #f59e0b;
+}
+
+/* Hover effect */
+.review-form-card .star-rating label:hover {
+  color: #f59e0b;
+  transform: scale(1.15);
+}
+
+/* Keyboard focus indicator */
+.star-rating input:focus-visible + label {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Selected rating description */
+#ratingText {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Action buttons */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Submit button */
+.btn-submit {
+  background-color: #2563eb;
+  color: #ffffff;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+/* Disabled submit button */
+.btn-submit:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Cancel button */
+.btn-cancel {
+  display: inline-block;
+  padding: 11px 24px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-cancel:hover {
+  background-color: #f1f5f9;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .review-form-card {
+    padding: 20px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-cancel {
+    text-align: center;
+  }
+}
