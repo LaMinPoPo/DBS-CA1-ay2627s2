@@ -59,7 +59,7 @@ BEGIN
     -- 6. Prevent duplicate reviews for the same purchase
     IF EXISTS (
         SELECT 1
-        FROM product_review
+        FROM review
         WHERE sale_order_item_id = p_sale_order_item_id
     ) THEN
         RAISE EXCEPTION
@@ -67,7 +67,7 @@ BEGIN
     END IF;
 
     -- 7. Insert the review
-    INSERT INTO product_review (
+    INSERT INTO review (
         member_id,
         product_id,
         sale_order_item_id,
@@ -101,7 +101,7 @@ BEGIN
     -- 1. Check whether the review exists
     IF NOT EXISTS (
         SELECT 1
-        FROM product_review
+        FROM review
         WHERE id = p_review_id
     ) THEN
         RAISE EXCEPTION 'Review does not exist.';
@@ -110,7 +110,7 @@ BEGIN
     -- 2. Check whether the member owns the review
     IF NOT EXISTS (
         SELECT 1
-        FROM product_review
+        FROM review
         WHERE id = p_review_id
           AND member_id = p_member_id
     ) THEN
@@ -131,7 +131,7 @@ BEGIN
     END IF;
 
     -- 5. Update the review
-    UPDATE product_review
+    UPDATE review
     SET
         rating = p_rating,
         review_text = TRIM(p_review_text),
@@ -152,7 +152,7 @@ BEGIN
     -- 1. Check whether the review exists
     IF NOT EXISTS (
         SELECT 1
-        FROM product_review
+        FROM review
         WHERE id = p_review_id
     ) THEN
         RAISE EXCEPTION 'Review does not exist.';
@@ -161,7 +161,7 @@ BEGIN
     -- 2. Check whether the member owns the review
     IF NOT EXISTS (
         SELECT 1
-        FROM product_review
+        FROM review
         WHERE id = p_review_id
           AND member_id = p_member_id
     ) THEN
@@ -170,7 +170,7 @@ BEGIN
     END IF;
 
     -- 3. Delete the review
-    DELETE FROM product_review
+    DELETE FROM review
     WHERE id = p_review_id;
 
     -- Associated comments are automatically deleted
@@ -215,7 +215,7 @@ BEGIN
         pr.review_text,
         pr.created_at,
         pr.updated_at
-    FROM product_review pr
+    FROM review pr
     JOIN product p
         ON pr.product_id = p.id
     WHERE pr.member_id = p_member_id
@@ -269,7 +269,7 @@ BEGIN
       AND so.status = 'COMPLETED'
       AND NOT EXISTS (
           SELECT 1
-          FROM product_review pr
+          FROM review pr
           WHERE pr.sale_order_item_id = soi.id
       )
     ORDER BY so.order_datetime DESC, soi.id DESC;
