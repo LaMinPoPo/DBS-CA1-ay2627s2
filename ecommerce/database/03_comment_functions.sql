@@ -99,3 +99,88 @@ BEGIN
     RETURN v_comment_id;
 END;
 $$;
+
+-- =====================================================
+-- Function 2: get_comments()
+-- Purpose: Retrieve all comments and nested replies
+--          for a review in hierarchical order.
+-- =====================================================
+
+CREATE OR REPLACE FUNCTION public.get_comments(
+    p_review_id INTEGER
+)
+RETURNS TABLE (
+    comment_id INTEGER,
+    review_id INTEGER,
+    member_id INTEGER,
+    member_username VARCHAR(50),
+    parent_comment_id INTEGER,
+    comment_text TEXT,
+    created_at TIMESTAMP,
+    depth INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    -- 1. Validate review
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.product_review pr
+        WHERE pr.id = p_review_id
+    ) THEN
+        RAISE EXCEPTION 'Review does not exist.';
+    END IF;
+
+    -- 2. Retrieve hierarchical comments
+    RETURN QUERY
+    WITH RECURSIVE comment_tree AS (
+
+        -- Anchor query: retrieve top-level comments
+        SELECT
+            rc.id,
+            rc.review_id,
+            rc.member_id,
+            rc.parent_comment_id,
+            rc.comment_text,
+            rc.created_at,
+            0 AS depth,
+            ARRAY[rc.id] AS path
+        FROM public.review_comment rc
+        WHERE rc.review_id = p_review_id
+        AND rc.parent_comment_id IS NULL
+
+        UNION ALL
+
+        -- Recursive query: retrieve nested replies
+        SELECT
+            rc.id,
+            rc.review_id,
+            rc.member_id,
+            rc.parent_comment_id,
+            rc.comment_text,
+            rc.created_at,
+            ct.depth + 1,
+            ct.path || rc.id
+        FROM public.review_comment rc
+        JOIN comment_tree ct
+            ON rc.parent_comment_id = ct.id
+        WHERE rc.review_id = p_review_id
+    )
+
+    -- 3. Retrieve comment author and order hierarchy
+    SELECT
+        ct.id,
+        ct.review_id,
+        ct.member_id,
+        m.username,
+        ct.parent_comment_id,
+        ct.comment_text,
+        ct.created_at,
+        ct.depth
+    FROM comment_tree ct
+    JOIN public.member m
+        ON ct.member_id = m.id
+    ORDER BY ct.path;
+
+END;
+$$;
