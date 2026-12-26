@@ -31,7 +31,7 @@ BEGIN
     -- 2. Validate review and retrieve review author
     SELECT member_id
     INTO v_review_author_id
-    FROM public.product_review
+    FROM public.review
     WHERE id = p_review_id;
 
     IF NOT FOUND THEN
@@ -125,7 +125,7 @@ BEGIN
     -- 1. Validate review
     IF NOT EXISTS (
         SELECT 1
-        FROM public.product_review pr
+        FROM public.review pr
         WHERE pr.id = p_review_id
     ) THEN
         RAISE EXCEPTION 'Review does not exist.';
