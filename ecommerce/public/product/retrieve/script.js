@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // 3. Display a success or error message
 // =============================================================
 function createComment(reviewId) {
-  // TODO: Students to implement this function
+  submitComment(reviewId, null);
 }
 
 // =============================================================
@@ -129,3 +129,658 @@ function showError(msg) {
   el.textContent = msg;
   el.className = "message error";
 }
+
+// =============================================================
+// Retrieve a single product and its associated reviews
+// =============================================================
+async function loadSingleProduct(productId) {
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch(`/api/product/retrieve/${productId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      logout();
+      return;
+    }
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      showError(data.message || "Unable to retrieve product.");
+      return;
+    }
+
+    console.log("Selected product:", data.product);
+    console.log("Product reviews:", data.reviews);
+    renderSingleProduct(data.product, data.reviews);
+  } catch (err) {
+    console.error("Error retrieving product:", err);
+    showError("Failed to load product. Please try again.");
+  }
+}
+
+// =============================================================
+// Display a single product and its information
+// =============================================================
+function renderSingleProduct(product, reviews) {
+  const grid = document.getElementById("productGrid");
+  const countEl = document.getElementById("productCount");
+
+  // Clear the existing product catalogue
+  grid.replaceChildren();
+
+  countEl.textContent = "Showing selected product";
+
+  // Create product card
+  const card = document.createElement("div");
+  card.className = "product-card";
+  card.style.gridColumn = "1 / -1";
+
+  // Product information container
+  const body = document.createElement("div");
+  body.className = "product-body";
+
+  // Product name
+  const name = document.createElement("h2");
+  name.className = "product-name";
+  name.textContent = product.name;
+
+  // Product description
+  const description = document.createElement("p");
+  description.textContent = product.description;
+
+  // Product price
+  const price = document.createElement("p");
+  price.className = "product-price";
+  price.textContent = `S$${Number(product.unitPrice).toFixed(2)}`;
+
+  // Product country
+  const country = document.createElement("p");
+  country.textContent = `Country: ${product.country}`;
+
+  // Product type
+  const type = document.createElement("p");
+  type.textContent = `Product Type: ${product.productType}`;
+
+  // Stock quantity
+  const stock = document.createElement("p");
+  stock.textContent = `Stock Quantity: ${product.stockQuantity}`;
+
+  // Back to Products button
+  const backButton = document.createElement("button");
+  backButton.className = "btn-review";
+  backButton.textContent = "← Back to Products";
+
+  backButton.addEventListener("click", () => {
+    window.location.href = "/product/retrieve/";
+  });
+
+  // Append product information
+  body.append(name, description, price, country, type, stock, backButton);
+
+  card.appendChild(body);
+  grid.appendChild(card);
+  renderProductReviews(reviews);
+}
+
+// =============================================================
+// Display all reviews associated with the selected product
+// =============================================================
+function renderProductReviews(reviews) {
+  const grid = document.getElementById("productGrid");
+
+  // Create reviews section
+  const reviewSection = document.createElement("div");
+  reviewSection.className = "review-section";
+  reviewSection.style.gridColumn = "1 / -1";
+
+  // Reviews heading
+  const heading = document.createElement("h2");
+  heading.textContent = `Customer Reviews (${reviews.length})`;
+
+  reviewSection.appendChild(heading);
+
+  // Handle products without reviews
+  if (reviews.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No reviews for this product yet.";
+
+    reviewSection.appendChild(message);
+    grid.appendChild(reviewSection);
+    return;
+  }
+
+  // Display each review
+  reviews.forEach((review) => {
+    const reviewCard = document.createElement("div");
+    reviewCard.className = "review-card";
+
+    // Review author
+    const username = document.createElement("h3");
+    username.textContent = review.memberUsername;
+
+    // Review rating
+    const rating = document.createElement("p");
+    rating.className = "review-rating";
+    rating.textContent =
+      "★".repeat(review.rating) +
+      "☆".repeat(5 - review.rating) +
+      ` (${review.rating}/5)`;
+
+    // Review text
+    const reviewText = document.createElement("p");
+    reviewText.textContent = review.reviewText;
+
+    // Append review information
+    reviewCard.append(username, rating, reviewText);
+
+    // Only members other than the review author
+    // can create top-level comments
+    const currentUsername = localStorage.getItem("username");
+    if (currentUsername !== review.memberUsername) {
+      const commentForm = renderCommentForm(review.id);
+      reviewCard.appendChild(commentForm);
+    }
+
+    // Create comments container for this review
+    const commentsContainer = document.createElement("div");
+    commentsContainer.className = "comments-section";
+    commentsContainer.id = `comments-${review.id}`;
+    commentsContainer.dataset.reviewAuthor = review.memberUsername;
+
+    reviewCard.appendChild(commentsContainer);
+
+    // Retrieve comments belonging to this review
+    loadComments(review.id, commentsContainer);
+
+    reviewSection.appendChild(reviewCard);
+  });
+
+  grid.appendChild(reviewSection);
+}
+
+// =============================================================
+// Retrieve comments associated with a review
+// =============================================================
+async function loadComments(reviewId, container) {
+  const token = localStorage.getItem("token");
+
+  container.textContent = "Loading comments...";
+
+  try {
+    const res = await fetch(`/api/comment/retrieve/${reviewId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (res.status === 401) {
+      logout();
+      return;
+    }
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      container.textContent = data.message || "Unable to retrieve comments.";
+      return;
+    }
+
+    console.log(`Comments for review ${reviewId}:`, data.comments);
+
+    renderComments(data.comments, container);
+  } catch (err) {
+    console.error("Error retrieving comments:", err);
+    container.textContent = "Failed to load comments.";
+  }
+}
+
+// =============================================================
+// Display comments associated with a review
+// =============================================================
+function renderComments(comments, container) {
+  container.replaceChildren();
+
+  // Comments heading
+  const heading = document.createElement("h4");
+  heading.textContent = `Comments (${comments.length})`;
+
+  container.appendChild(heading);
+
+  // Handle reviews without comments
+  if (comments.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No comments yet.";
+
+    container.appendChild(message);
+    return;
+  }
+
+  // Display top-level comments and their replies
+  renderCommentTree(comments, null, container, container.dataset.reviewAuthor);
+}
+// =============================================================
+// Recursively display comments and nested replies
+// =============================================================
+function renderCommentTree(comments, parentId, container, reviewAuthor) {
+  const children = comments.filter(
+    (comment) => comment.parentCommentId === parentId,
+  );
+
+  children.forEach((comment) => {
+    // Create individual comment card
+    const commentCard = document.createElement("div");
+    commentCard.className = "comment-card";
+
+    // Comment author
+    const username = document.createElement("strong");
+    username.textContent = comment.memberUsername;
+
+    // Comment content
+    const text = document.createElement("p");
+    text.textContent = comment.commentText;
+
+    // Comment creation timestamp
+    const date = document.createElement("small");
+    date.className = "comment-date";
+    date.textContent = comment.createdAt.slice(0, 19);
+
+    commentCard.append(username, text, date);
+
+    // Retrieve the currently logged-in member
+    const currentUsername = localStorage.getItem("username");
+
+    // Review author cannot reply to their own comment
+    const cannotReply =
+      currentUsername === reviewAuthor &&
+      currentUsername === comment.memberUsername;
+
+    if (!cannotReply) {
+      const replyButton = document.createElement("button");
+
+      replyButton.type = "button";
+      replyButton.className = "reply-button";
+      replyButton.textContent = "Reply";
+
+      replyButton.addEventListener("click", () => {
+        const existingForm = document.getElementById(
+          `reply-form-${comment.commentId}`,
+        );
+
+        // Close the form if it is already open
+        if (existingForm) {
+          existingForm.remove();
+          replyButton.textContent = "Reply";
+          return;
+        }
+
+        // Create a reply form
+        const replyForm = renderCommentForm(
+          comment.reviewId,
+          comment.commentId,
+        );
+
+        replyButton.after(replyForm);
+
+        replyButton.textContent = "Cancel Reply";
+      });
+
+      commentCard.appendChild(replyButton);
+    }
+
+    // Container for replies
+    const repliesContainer = document.createElement("div");
+    repliesContainer.className = "comment-replies";
+
+    // Recursively display replies
+    renderCommentTree(
+      comments,
+      comment.commentId,
+      repliesContainer,
+      reviewAuthor,
+    );
+
+    if (repliesContainer.childElementCount > 0) {
+      commentCard.appendChild(repliesContainer);
+    }
+
+    container.appendChild(commentCard);
+  });
+}
+
+// =============================================================
+// Create a reusable comment or reply form
+// =============================================================
+function renderCommentForm(reviewId, parentCommentId = null) {
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  form.id =
+    parentCommentId === null
+      ? `comment-form-${reviewId}`
+      : `reply-form-${parentCommentId}`;
+
+  // Form heading
+  const heading = document.createElement("h4");
+
+  heading.textContent =
+    parentCommentId === null ? "Write a Comment" : "Write a Reply";
+
+  // Comment input
+  const input = document.createElement("textarea");
+
+  input.className = "comment-input";
+  input.rows = 3;
+  input.required = true;
+
+  input.placeholder =
+    parentCommentId === null ? "Enter your comment..." : "Enter your reply...";
+
+  input.setAttribute("aria-label", input.placeholder);
+
+  // Submit button
+  const button = document.createElement("button");
+  button.type = "submit";
+  button.className = "comment-submit";
+
+  button.textContent = parentCommentId === null ? "Post Comment" : "Post Reply";
+
+  // Success or error message
+  const message = document.createElement("p");
+  message.className = "comment-message";
+  message.setAttribute("aria-live", "polite");
+
+  // Handle form submission
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (parentCommentId === null) {
+      createComment(reviewId);
+    } else {
+      createReply(reviewId, parentCommentId);
+    }
+  });
+
+  form.append(heading, input, button, message);
+
+  return form;
+}
+
+// =============================================================
+// Create a reply to an existing comment
+// =============================================================
+function createReply(reviewId, parentCommentId) {
+  submitComment(reviewId, parentCommentId);
+}
+
+// =============================================================
+// Submit a comment or nested reply
+// =============================================================
+function submitComment(reviewId, parentCommentId = null) {
+  const token = localStorage.getItem("token");
+
+  const formId =
+    parentCommentId === null
+      ? `comment-form-${reviewId}`
+      : `reply-form-${parentCommentId}`;
+
+  const form = document.getElementById(formId);
+
+  if (!form) {
+    return;
+  }
+
+  const input = form.querySelector("textarea");
+  const message = form.querySelector(".comment-message");
+  const button = form.querySelector("button");
+
+  const commentText = input.value.trim();
+
+  // Validate comment text
+  if (!commentText) {
+    message.textContent = "Comment text cannot be empty.";
+    message.style.color = "#dc2626";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Posting comment...";
+
+  fetch("/api/comment/create", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      reviewId,
+      commentText,
+      parentCommentId,
+    }),
+  })
+    .then((res) => {
+      if (res.status === 401) {
+        logout();
+        return null;
+      }
+
+      return res.json().then((data) => ({
+        ok: res.ok,
+        data,
+      }));
+    })
+    .then((result) => {
+      if (!result) {
+        return;
+      }
+
+      const { ok, data } = result;
+
+      if (!ok || !data.success) {
+        message.textContent = data.message || "Unable to create comment.";
+
+        message.style.color = "#dc2626";
+        return;
+      }
+
+      input.value = "";
+
+      message.textContent = data.message;
+      message.style.color = "#16a34a";
+
+      const container = document.getElementById(`comments-${reviewId}`);
+
+      if (container) {
+        return loadComments(reviewId, container).then(() => {
+          if (parentCommentId !== null) {
+            const successMessage = document.createElement("p");
+
+            successMessage.className = "comment-message";
+            successMessage.style.color = "#16a34a";
+            successMessage.textContent = "Reply created successfully.";
+
+            successMessage.setAttribute("aria-live", "polite");
+
+            container.prepend(successMessage);
+          }
+        });
+      }
+    })
+    .catch((err) => {
+      console.error("Error creating comment:", err);
+
+      message.textContent = "Failed to create comment.";
+      message.style.color = "#dc2626";
+    })
+    .finally(() => {
+      button.disabled = false;
+    });
+}
+
+// =============================================================
+// Navigate to the selected product and its reviews
+// =============================================================
+function goToProduct(productId) {
+    window.location.href =
+        `/product/retrieve/?id=${encodeURIComponent(productId)}`;
+}
+
+// =============================================================
+// Add navigation buttons to existing product cards
+// =============================================================
+function addProductNavigationButtons() {
+
+    const grid = document.getElementById("productGrid");
+
+    const productCards = grid.querySelectorAll(".product-card");
+
+    productCards.forEach(card => {
+
+        // Prevent duplicate navigation buttons
+        if (card.querySelector(".btn-view-product")) {
+            return;
+        }
+
+        const reviewButton = card.querySelector(
+            ".btn-review[onclick]"
+        );
+
+        if (!reviewButton) {
+            return;
+        }
+
+        // Retrieve product ID from existing review button
+        const action = reviewButton.getAttribute("onclick");
+
+        const match = action.match(/goToReview\((\d+),/);
+
+        if (!match) {
+            return;
+        }
+
+        const productId = Number(match[1]);
+
+        // Create navigation button
+        const viewButton = document.createElement("button");
+
+        viewButton.type = "button";
+        viewButton.className = "btn-view-product";
+        viewButton.textContent = "View Product & Reviews";
+
+        viewButton.addEventListener("click", () => {
+            goToProduct(productId);
+        });
+
+        reviewButton.after(viewButton);
+    });
+}
+
+// =============================================================
+// Detect changes to the product catalogue
+// =============================================================
+function observeProductCatalogue() {
+
+    const grid = document.getElementById("productGrid");
+
+    const observer = new MutationObserver(() => {
+        addProductNavigationButtons();
+    });
+
+    observer.observe(grid, {
+        childList: true
+    });
+
+    addProductNavigationButtons();
+}
+
+// =============================================================
+// Initialise additional product navigation functionality
+// =============================================================
+document.addEventListener("DOMContentLoaded", () => {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    // Normal product catalogue
+    if (productId === null) {
+        observeProductCatalogue();
+        return;
+    }
+
+    // Wait for the lecturer's catalogue loading to finish
+    const grid = document.getElementById("productGrid");
+    const message = document.getElementById("message");
+    const filterBar = document.querySelector(".filter-bar");
+
+    if (filterBar) {
+        filterBar.style.display = "none";
+    }
+
+    grid.style.visibility = "hidden";
+
+    const observer = new MutationObserver(() => {
+
+        // Stop observing before displaying the selected product
+        observer.disconnect();
+
+        grid.style.visibility = "";
+
+        initialiseSingleProduct(productId);
+    });
+
+    observer.observe(grid, {
+        childList: true
+    });
+
+    // Also handle failure of the original catalogue request
+    observer.observe(message, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+});
+
+// =============================================================
+// Initialise the selected product page
+// =============================================================
+function initialiseSingleProduct(productId) {
+
+    const grid = document.getElementById("productGrid");
+    const countEl = document.getElementById("productCount");
+    const filterBar = document.querySelector(".filter-bar");
+
+    // Hide catalogue search and filter controls
+    if (filterBar) {
+        filterBar.style.display = "none";
+    }
+
+    grid.replaceChildren();
+
+    // Validate product ID
+    const id = Number(productId);
+
+    if (!/^\d+$/.test(productId) ||
+        !Number.isSafeInteger(id) ||
+        id <= 0) {
+
+        countEl.textContent = "Invalid product";
+        showError("Invalid product ID.");
+        return;
+    }
+
+    countEl.textContent = "Loading selected product...";
+
+    loadSingleProduct(id);
+}
+
