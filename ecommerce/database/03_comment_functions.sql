@@ -184,3 +184,53 @@ BEGIN
 
 END;
 $$;
+
+-- =============================================================
+-- Delete a comment and its associated nested replies
+-- =============================================================
+
+CREATE OR REPLACE FUNCTION public.delete_comment(
+    p_comment_id INTEGER,
+    p_member_id INTEGER
+)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_comment_owner INTEGER;
+BEGIN
+    -- Validate that the member exists
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.member
+        WHERE id = p_member_id
+    ) THEN
+        RAISE EXCEPTION 'Member does not exist.';
+    END IF;
+
+    -- Retrieve the owner of the comment
+    SELECT member_id
+    INTO v_comment_owner
+    FROM public.review_comment
+    WHERE id = p_comment_id
+    FOR UPDATE;
+
+    -- Validate that the comment exists
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Comment does not exist.';
+    END IF;
+
+    -- Ensure that only the comment owner can delete it
+    IF v_comment_owner <> p_member_id THEN
+        RAISE EXCEPTION 'You can only delete your own comments.';
+    END IF;
+
+    -- Delete the comment
+    -- Associated replies are automatically deleted
+    -- through the ON DELETE CASCADE constraint
+    DELETE FROM public.review_comment
+    WHERE id = p_comment_id
+      AND member_id = p_member_id;
+
+END;
+$$;
