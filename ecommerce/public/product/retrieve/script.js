@@ -31,7 +31,96 @@ function createComment(reviewId) {
 // 3. Display a success or error message
 // =============================================================
 function deleteComment(commentId) {
-  // TODO: Students to implement this function
+  const commentCard = document.getElementById(`comment-${commentId}`);
+
+  if (!commentCard) {
+    return;
+  }
+
+  const reviewId = commentCard.dataset.reviewId;
+
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this comment? " +
+      "All associated replies, including replies written " +
+      "by other members, will also be permanently deleted.",
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  const token = localStorage.getItem("token");
+  const deleteButton = commentCard.querySelector(".delete-button");
+
+  // Create a message area for deletion feedback
+  const message = document.createElement("p");
+  message.className = "comment-message";
+  message.setAttribute("aria-live", "polite");
+
+  deleteButton.after(message);
+  deleteButton.disabled = true;
+
+  fetch("/api/comment/delete", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      commentId,
+    }),
+  })
+    .then(async (res) => {
+      if (res.status === 401) {
+        logout();
+        return null;
+      }
+
+      const data = await res.json();
+
+      return {
+        ok: res.ok,
+        data,
+      };
+    })
+    .then(async (result) => {
+      if (!result) {
+        return;
+      }
+
+      const { ok, data } = result;
+
+      if (!ok || !data.success) {
+        message.textContent = data.message || "Unable to delete comment.";
+        message.style.color = "red";
+        return;
+      }
+
+      // Refresh comments belonging to the affected review
+      const container = document.getElementById(`comments-${reviewId}`);
+
+      if (container) {
+        await loadComments(reviewId, container);
+
+        const successMessage = document.createElement("p");
+
+        successMessage.className = "comment-message";
+        successMessage.textContent = data.message;
+        successMessage.style.color = "green";
+        successMessage.setAttribute("aria-live", "polite");
+
+        container.prepend(successMessage);
+      }
+    })
+    .catch((error) => {
+      console.error("Error deleting comment:", error);
+
+      message.textContent = "Failed to delete comment. Please try again.";
+      message.style.color = "red";
+    })
+    .finally(() => {
+      deleteButton.disabled = false;
+    });
 }
 
 async function loadProducts() {
@@ -68,10 +157,13 @@ function renderProducts(products) {
     return;
   }
 
-  grid.innerHTML = products.map((p) => {
-    const stockClass = p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
-    const stockLabel = p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
-    return `
+  grid.innerHTML = products
+    .map((p) => {
+      const stockClass =
+        p.stockQuantity === 0 ? "out" : p.stockQuantity < 20 ? "low" : "";
+      const stockLabel =
+        p.stockQuantity === 0 ? "Out of Stock" : `${p.stockQuantity} in stock`;
+      return `
       <div class="product-card">
         <div class="product-image-wrapper">
           <div class="product-image-placeholder">🍶</div>
@@ -90,7 +182,8 @@ function renderProducts(products) {
           </button>
         </div>
       </div>`;
-  }).join("");
+    })
+    .join("");
 }
 
 function filterProducts() {
@@ -107,8 +200,10 @@ function filterProducts() {
   });
 
   if (sort === "price-asc") filtered.sort((a, b) => a.unitPrice - b.unitPrice);
-  else if (sort === "price-desc") filtered.sort((a, b) => b.unitPrice - a.unitPrice);
-  else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === "price-desc")
+    filtered.sort((a, b) => b.unitPrice - a.unitPrice);
+  else if (sort === "name-asc")
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
 
   renderProducts(filtered);
 }
@@ -376,6 +471,8 @@ function renderCommentTree(comments, parentId, container, reviewAuthor) {
     // Create individual comment card
     const commentCard = document.createElement("div");
     commentCard.className = "comment-card";
+    commentCard.id = `comment-${comment.commentId}`;
+    commentCard.dataset.reviewId = comment.reviewId;
 
     // Comment author
     const username = document.createElement("strong");
@@ -431,6 +528,23 @@ function renderCommentTree(comments, parentId, container, reviewAuthor) {
       });
 
       commentCard.appendChild(replyButton);
+    }
+
+    // Only the comment owner can see the Delete button
+    const currentMemberId = Number(localStorage.getItem("memberId"));
+
+    if (currentMemberId === Number(comment.memberId)) {
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.className = "delete-button";
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener("click", () => {
+        deleteComment(comment.commentId);
+      });
+
+      commentCard.appendChild(deleteButton);
     }
 
     // Container for replies
@@ -626,161 +740,148 @@ function submitComment(reviewId, parentCommentId = null) {
 // Navigate to the selected product and its reviews
 // =============================================================
 function goToProduct(productId) {
-    window.location.href =
-        `/product/retrieve/?id=${encodeURIComponent(productId)}`;
+  window.location.href = `/product/retrieve/?id=${encodeURIComponent(productId)}`;
 }
 
 // =============================================================
 // Add navigation buttons to existing product cards
 // =============================================================
 function addProductNavigationButtons() {
+  const grid = document.getElementById("productGrid");
 
-    const grid = document.getElementById("productGrid");
+  const productCards = grid.querySelectorAll(".product-card");
 
-    const productCards = grid.querySelectorAll(".product-card");
+  productCards.forEach((card) => {
+    // Prevent duplicate navigation buttons
+    if (card.querySelector(".btn-view-product")) {
+      return;
+    }
 
-    productCards.forEach(card => {
+    const reviewButton = card.querySelector(".btn-review[onclick]");
 
-        // Prevent duplicate navigation buttons
-        if (card.querySelector(".btn-view-product")) {
-            return;
-        }
+    if (!reviewButton) {
+      return;
+    }
 
-        const reviewButton = card.querySelector(
-            ".btn-review[onclick]"
-        );
+    // Retrieve product ID from existing review button
+    const action = reviewButton.getAttribute("onclick");
 
-        if (!reviewButton) {
-            return;
-        }
+    const match = action.match(/goToReview\((\d+),/);
 
-        // Retrieve product ID from existing review button
-        const action = reviewButton.getAttribute("onclick");
+    if (!match) {
+      return;
+    }
 
-        const match = action.match(/goToReview\((\d+),/);
+    const productId = Number(match[1]);
 
-        if (!match) {
-            return;
-        }
+    // Create navigation button
+    const viewButton = document.createElement("button");
 
-        const productId = Number(match[1]);
+    viewButton.type = "button";
+    viewButton.className = "btn-view-product";
+    viewButton.textContent = "View Product & Reviews";
 
-        // Create navigation button
-        const viewButton = document.createElement("button");
-
-        viewButton.type = "button";
-        viewButton.className = "btn-view-product";
-        viewButton.textContent = "View Product & Reviews";
-
-        viewButton.addEventListener("click", () => {
-            goToProduct(productId);
-        });
-
-        reviewButton.after(viewButton);
+    viewButton.addEventListener("click", () => {
+      goToProduct(productId);
     });
+
+    reviewButton.after(viewButton);
+  });
 }
 
 // =============================================================
 // Detect changes to the product catalogue
 // =============================================================
 function observeProductCatalogue() {
+  const grid = document.getElementById("productGrid");
 
-    const grid = document.getElementById("productGrid");
-
-    const observer = new MutationObserver(() => {
-        addProductNavigationButtons();
-    });
-
-    observer.observe(grid, {
-        childList: true
-    });
-
+  const observer = new MutationObserver(() => {
     addProductNavigationButtons();
+  });
+
+  observer.observe(grid, {
+    childList: true,
+  });
+
+  addProductNavigationButtons();
 }
 
 // =============================================================
 // Initialise additional product navigation functionality
 // =============================================================
 document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("token");
 
-    const token = localStorage.getItem("token");
+  if (!token) {
+    return;
+  }
 
-    if (!token) {
-        return;
-    }
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get("id");
 
-    const params = new URLSearchParams(window.location.search);
-    const productId = params.get("id");
+  // Normal product catalogue
+  if (productId === null) {
+    observeProductCatalogue();
+    return;
+  }
 
-    // Normal product catalogue
-    if (productId === null) {
-        observeProductCatalogue();
-        return;
-    }
+  // Wait for the lecturer's catalogue loading to finish
+  const grid = document.getElementById("productGrid");
+  const message = document.getElementById("message");
+  const filterBar = document.querySelector(".filter-bar");
 
-    // Wait for the lecturer's catalogue loading to finish
-    const grid = document.getElementById("productGrid");
-    const message = document.getElementById("message");
-    const filterBar = document.querySelector(".filter-bar");
+  if (filterBar) {
+    filterBar.style.display = "none";
+  }
 
-    if (filterBar) {
-        filterBar.style.display = "none";
-    }
+  grid.style.visibility = "hidden";
 
-    grid.style.visibility = "hidden";
+  const observer = new MutationObserver(() => {
+    // Stop observing before displaying the selected product
+    observer.disconnect();
 
-    const observer = new MutationObserver(() => {
+    grid.style.visibility = "";
 
-        // Stop observing before displaying the selected product
-        observer.disconnect();
+    initialiseSingleProduct(productId);
+  });
 
-        grid.style.visibility = "";
+  observer.observe(grid, {
+    childList: true,
+  });
 
-        initialiseSingleProduct(productId);
-    });
-
-    observer.observe(grid, {
-        childList: true
-    });
-
-    // Also handle failure of the original catalogue request
-    observer.observe(message, {
-        childList: true,
-        characterData: true,
-        subtree: true
-    });
+  // Also handle failure of the original catalogue request
+  observer.observe(message, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
 });
 
 // =============================================================
 // Initialise the selected product page
 // =============================================================
 function initialiseSingleProduct(productId) {
+  const grid = document.getElementById("productGrid");
+  const countEl = document.getElementById("productCount");
+  const filterBar = document.querySelector(".filter-bar");
 
-    const grid = document.getElementById("productGrid");
-    const countEl = document.getElementById("productCount");
-    const filterBar = document.querySelector(".filter-bar");
+  // Hide catalogue search and filter controls
+  if (filterBar) {
+    filterBar.style.display = "none";
+  }
 
-    // Hide catalogue search and filter controls
-    if (filterBar) {
-        filterBar.style.display = "none";
-    }
+  grid.replaceChildren();
 
-    grid.replaceChildren();
+  // Validate product ID
+  const id = Number(productId);
 
-    // Validate product ID
-    const id = Number(productId);
+  if (!/^\d+$/.test(productId) || !Number.isSafeInteger(id) || id <= 0) {
+    countEl.textContent = "Invalid product";
+    showError("Invalid product ID.");
+    return;
+  }
 
-    if (!/^\d+$/.test(productId) ||
-        !Number.isSafeInteger(id) ||
-        id <= 0) {
+  countEl.textContent = "Loading selected product...";
 
-        countEl.textContent = "Invalid product";
-        showError("Invalid product ID.");
-        return;
-    }
-
-    countEl.textContent = "Loading selected product...";
-
-    loadSingleProduct(id);
+  loadSingleProduct(id);
 }
-
