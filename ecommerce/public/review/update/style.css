@@ -1,0 +1,13 @@
+/* Read-only review information */
+.review-form-card input[readonly] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    font-family: inherit;
+    font-size: 14px;
+    color: #64748b;
+    cursor: default;
+}
