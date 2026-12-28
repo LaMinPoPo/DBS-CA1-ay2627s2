@@ -36,7 +36,16 @@ const getComments = async (reviewId) => {
     return result.rows;
 };
 
+// Delete a comment and its associated nested replies
+const deleteComment = async (commentId, memberId) => {
+    await query(
+        `SELECT public.delete_comment($1, $2)`,
+        [commentId, memberId]
+    );
+};
+
 module.exports = {
     createComment,
-    getComments
+    getComments,
+    deleteComment
 };
