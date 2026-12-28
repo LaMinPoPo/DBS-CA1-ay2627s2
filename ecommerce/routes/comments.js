@@ -18,4 +18,10 @@ router.get(
     commentController.getComments
 );
 
+// Delete a comment and its associated nested replies
+router.delete(
+    "/delete",
+    verifyToken,
+    commentController.deleteComment
+);
 module.exports = router;
