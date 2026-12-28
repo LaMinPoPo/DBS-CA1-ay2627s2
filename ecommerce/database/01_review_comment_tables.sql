@@ -11,7 +11,7 @@
 -- 1. Product Review Table
 -- ==========================================
 
-CREATE TABLE public.product_review (
+CREATE TABLE public.review (
     id INTEGER GENERATED ALWAYS AS IDENTITY,
 
     member_id INTEGER NOT NULL,
@@ -75,7 +75,7 @@ CREATE TABLE public.review_comment (
 
     CONSTRAINT fk_review_comment_review
         FOREIGN KEY (review_id)
-        REFERENCES public.product_review(id)
+        REFERENCES public.review(id)
         ON DELETE CASCADE,
 
     CONSTRAINT fk_review_comment_member
