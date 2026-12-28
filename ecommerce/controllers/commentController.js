@@ -75,7 +75,29 @@ const getComments = async (req, res) => {
     }
 };
 
+// Delete a comment and its associated nested replies
+const deleteComment = async (req, res) => {
+    try {
+        const memberId = req.user.id;
+        const { commentId } = req.body;
+
+        await commentModel.deleteComment(
+            commentId,
+            memberId
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Comment deleted successfully."
+        });
+
+    } catch (error) {
+        return handleCommentError(error, res);
+    }
+};
+
 module.exports = {
     createComment,
-    getComments
+    getComments,
+    deleteComment
 };
