@@ -559,9 +559,34 @@ function renderCommentTree(comments, parentId, container, reviewAuthor) {
       reviewAuthor,
     );
 
-    if (repliesContainer.childElementCount > 0) {
-      commentCard.appendChild(repliesContainer);
-    }
+    if (repliesContainer.children.length > 0) {
+    const replyCount = repliesContainer.children.length;
+
+    repliesContainer.classList.add("hidden");
+
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.className = "toggle-replies-button";
+    toggleButton.textContent = `Show replies (${replyCount})`;
+    toggleButton.setAttribute("aria-expanded", "false");
+
+    toggleButton.addEventListener("click", () => {
+        const isCollapsed =
+            repliesContainer.classList.toggle("hidden");
+
+        toggleButton.textContent = isCollapsed
+            ? `Show replies (${replyCount})`
+            : `Hide replies (${replyCount})`;
+
+        toggleButton.setAttribute(
+            "aria-expanded",
+            String(!isCollapsed)
+        );
+    });
+
+    commentCard.appendChild(toggleButton);
+    commentCard.appendChild(repliesContainer);
+}
 
     container.appendChild(commentCard);
   });

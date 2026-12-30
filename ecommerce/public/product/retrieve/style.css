@@ -537,3 +537,19 @@ body {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Collapse and expand nested replies */
+.toggle-replies-button {
+    display: block;
+    margin-top: 12px;
+    background: transparent;
+    border: none;
+    color: #2176ae;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.toggle-replies-button:hover {
+    text-decoration: underline;
+}
