@@ -457,7 +457,57 @@ function renderComments(comments, container) {
   }
 
   // Display top-level comments and their replies
-  renderCommentTree(comments, null, container, container.dataset.reviewAuthor);
+  const commentsList = document.createElement("div");
+
+renderCommentTree(
+    comments,
+    null,
+    commentsList,
+    container.dataset.reviewAuthor
+);
+
+container.appendChild(commentsList);
+
+const topLevelComments = Array.from(commentsList.children);
+const visibleLimit = 3;
+
+if (topLevelComments.length > visibleLimit) {
+    const remainingComments = topLevelComments.slice(visibleLimit);
+
+    remainingComments.forEach(comment => {
+        comment.classList.add("hidden");
+    });
+
+    const toggleButton = document.createElement("button");
+
+    toggleButton.type = "button";
+    toggleButton.className = "toggle-replies-button";
+    toggleButton.textContent =
+        `Show more comments (${remainingComments.length})`;
+
+    toggleButton.setAttribute("aria-expanded", "false");
+
+    let isExpanded = false;
+
+    toggleButton.addEventListener("click", () => {
+        isExpanded = !isExpanded;
+
+        remainingComments.forEach(comment => {
+            comment.classList.toggle("hidden", !isExpanded);
+        });
+
+        toggleButton.textContent = isExpanded
+            ? "Show fewer comments"
+            : `Show more comments (${remainingComments.length})`;
+
+        toggleButton.setAttribute(
+            "aria-expanded",
+            String(isExpanded)
+        );
+    });
+
+    container.appendChild(toggleButton);
+}
 }
 // =============================================================
 // Recursively display comments and nested replies
@@ -559,9 +609,34 @@ function renderCommentTree(comments, parentId, container, reviewAuthor) {
       reviewAuthor,
     );
 
-    if (repliesContainer.childElementCount > 0) {
-      commentCard.appendChild(repliesContainer);
-    }
+    if (repliesContainer.children.length > 0) {
+    const replyCount = repliesContainer.children.length;
+
+    repliesContainer.classList.add("hidden");
+
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.className = "toggle-replies-button";
+    toggleButton.textContent = `Show replies (${replyCount})`;
+    toggleButton.setAttribute("aria-expanded", "false");
+
+    toggleButton.addEventListener("click", () => {
+        const isCollapsed =
+            repliesContainer.classList.toggle("hidden");
+
+        toggleButton.textContent = isCollapsed
+            ? `Show replies (${replyCount})`
+            : `Hide replies (${replyCount})`;
+
+        toggleButton.setAttribute(
+            "aria-expanded",
+            String(!isCollapsed)
+        );
+    });
+
+    commentCard.appendChild(toggleButton);
+    commentCard.appendChild(repliesContainer);
+}
 
     container.appendChild(commentCard);
   });
