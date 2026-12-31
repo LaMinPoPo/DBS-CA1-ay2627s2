@@ -535,7 +535,7 @@ function renderCommentTree(comments, parentId, container, reviewAuthor) {
     // Comment creation timestamp
     const date = document.createElement("small");
     date.className = "comment-date";
-    date.textContent = comment.createdAt.slice(0, 19);
+    date.textContent = formatTimestamp(comment.createdAt);
 
     commentCard.append(username, text, date);
 
@@ -959,4 +959,33 @@ function initialiseSingleProduct(productId) {
   countEl.textContent = "Loading selected product...";
 
   loadSingleProduct(id);
+}
+
+// =============================================================
+// Format timestamps for user-friendly display
+// =============================================================
+function formatTimestamp(timestamp) {
+    if (typeof timestamp !== "string" || !timestamp.trim()) {
+        return "N/A";
+    }
+
+    const date = new Date(timestamp.replace(" ", "T"));
+
+    if (Number.isNaN(date.getTime())) {
+        return "N/A";
+    }
+
+    const formattedDate = date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+    const formattedTime = date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+    });
+
+    return `${formattedDate}, ${formattedTime}`;
 }

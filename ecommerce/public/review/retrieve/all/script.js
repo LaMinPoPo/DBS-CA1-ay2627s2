@@ -85,7 +85,7 @@ function displayReviews(reviews) {
 
         const updatedAt = document.createElement("p");
         updatedAt.className = "review-timestamp";
-        updatedAt.textContent = `Last Updated: ${review.updatedAt}`;
+        updatedAt.textContent = `Last Updated: ${formatTimestamp(review.updatedAt)}`;
 
         const actions = document.createElement("div");
         actions.className = "review-actions";
@@ -135,4 +135,32 @@ function logout() {
     localStorage.removeItem("role");
 
     window.location.href = "/auth/login";
+}
+// =============================================================
+// Format timestamps for user-friendly display
+// =============================================================
+function formatTimestamp(timestamp) {
+    if (typeof timestamp !== "string" || !timestamp.trim()) {
+        return "N/A";
+    }
+
+    const date = new Date(timestamp.replace(" ", "T"));
+
+    if (Number.isNaN(date.getTime())) {
+        return "N/A";
+    }
+
+    const formattedDate = date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+
+    const formattedTime = date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+    });
+
+    return `${formattedDate}, ${formattedTime}`;
 }
