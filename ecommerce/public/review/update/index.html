@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Update Review – HydroMax Shop</title>
 
+    <!-- Reuse the existing product and review creation stylesheets
+         to maintain a consistent appearance and avoid duplicating CSS.
+         Load the update-specific stylesheet for additional styling. -->
     <link rel="stylesheet" href="/product/retrieve/style.css"/>
     <link rel="stylesheet" href="/review/create/style.css"/>
     <link rel="stylesheet" href="/review/update/style.css"/>
@@ -43,29 +46,61 @@
     <main class="main-content">
 
         <!-- Message -->
+        <!-- Display success messages, API errors and database validation
+             errors returned during review retrieval or modification.
+             Initially hide the container until feedback is available. -->
         <div id="message" class="message hidden"></div>
 
         <!-- Update Review Form -->
+        <!-- Reuse the review form container from the creation page
+             to maintain a consistent layout and appearance. -->
         <div class="review-form-card">
 
+            <!-- Display the selected review's existing information
+                 before allowing the member to make modifications.
+
+                 JavaScript populates the form using the retrieved
+                 review details belonging to the authenticated member.
+
+                 Only the rating and review text are editable. -->
             <form id="updateReviewForm">
 
                 <!-- Review ID -->
+                <!-- Display the unique identifier of the selected review.
+                     Use a read-only input to prevent normal editing
+                     of the displayed review ID. -->
                 <div class="form-group">
                     <label for="reviewId">Review ID</label>
                     <input type="text" id="reviewId" readonly/>
                 </div>
 
                 <!-- Product Name -->
+                <!-- Display the product associated with the existing review.
+                     Keep this field read-only because updating a review
+                     does not change its associated product or purchase. -->
                 <div class="form-group">
                     <label for="productName">Product Name</label>
                     <input type="text" id="productName" readonly/>
                 </div>
 
                 <!-- Rating -->
+                <!-- Group the rating options using a fieldset and legend
+                     to provide a meaningful structure for accessibility. -->
                 <fieldset class="form-group rating-group">
                     <legend>Rating</legend>
 
+                    <!-- Provide an interactive five-star rating interface.
+
+                         All radio buttons share the same name so that
+                         only one rating value can be selected at a time.
+
+                         Each label is associated with its corresponding
+                         radio button, allowing members to select a rating
+                         by clicking a star or using keyboard navigation.
+
+                         JavaScript initialises the selected rating using
+                         the review's existing rating and updates the
+                         highlighted stars when the selection changes. -->
                     <div class="star-rating">
 
                         <input type="radio" id="star1" name="rating" value="1"/>
@@ -85,12 +120,24 @@
 
                     </div>
 
+                    <!-- Display descriptive feedback for the selected rating.
+                         Use aria-live="polite" to allow assistive technologies
+                         to announce rating changes without unnecessarily
+                         interrupting the current announcement. -->
                     <small id="ratingText" aria-live="polite">
                         Click a star to rate your experience.
                     </small>
                 </fieldset>
 
                 <!-- Review Text -->
+                <!-- Provide an editable textarea for modifying the
+                     existing review content.
+
+                     JavaScript populates the textarea with the original
+                     review text when the selected review is retrieved.
+
+                     The PostgreSQL update_review function validates
+                     the submitted review text before saving changes. -->
                 <div class="form-group">
                     <label for="reviewText">Review Text</label>
 
@@ -104,10 +151,21 @@
                 <!-- Action Buttons -->
                 <div class="form-actions">
 
+                    <!-- Submit the modified rating and review text.
+
+                         Initially disable the button until JavaScript
+                         successfully retrieves the selected review.
+
+                         The backend and PostgreSQL update_review function
+                         independently enforce review ownership and validate
+                         the submitted rating and review text. -->
                     <button type="submit" id="submitBtn" class="btn-submit" disabled>
                         Update Review
                     </button>
 
+                    <!-- Allow the member to cancel the update operation
+                         and return to the My Reviews page without
+                         submitting any unsaved modifications. -->
                     <a href="/review/retrieve/all" class="btn-cancel">
                         Cancel
                     </a>
@@ -125,6 +183,9 @@
         <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
     </footer>
 
+    <!-- Load the JavaScript responsible for retrieving the selected
+         review, populating existing review details, handling star rating
+         interactions, submitting update requests and displaying feedback. -->
     <script src="/review/update/script.js"></script>
 
 </body>

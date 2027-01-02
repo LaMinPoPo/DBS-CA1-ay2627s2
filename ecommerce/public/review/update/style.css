@@ -1,4 +1,18 @@
 /* Read-only review information */
+/* Apply consistent styling to the read-only Review ID
+   and Product Name fields.
+
+   Include padding and borders within the specified width
+   to prevent the input fields from overflowing the form.
+
+   Use a muted background and text colour to visually
+   distinguish read-only information from editable fields.
+
+   Maintain consistent typography, spacing and border styling
+   with the existing review creation form.
+
+   These styles are also reused by the review deletion page
+   to avoid duplicating CSS rules. */
 .review-form-card input[readonly] {
     width: 100%;
     box-sizing: border-box;
