@@ -41,17 +41,27 @@
       <!-- Message -->
       <div id="message" class="message hidden"></div>
 
-      <!-- Create Review Form -->
+            <!-- Create Review Form -->
+      <!-- Allow members to submit reviews for their eligible completed
+           purchases using the review creation functionality. -->
       <div class="review-form-card">
         <form id="createReviewForm">
           <!-- Eligible Purchase -->
+          <!-- Display eligible purchases instead of individual products.
+               This allows members to review the same product again
+               when it has been purchased on a separate occasion. -->
           <div class="form-group">
             <label for="saleOrderItemId">Completed Purchase</label>
 
+            <!-- Populate this dropdown dynamically through JavaScript
+                 using eligible purchases retrieved from the backend.
+                 Each option represents a unique sale order item. -->
             <select id="saleOrderItemId">
               <option value="">Loading eligible purchases...</option>
             </select>
 
+            <!-- Inform members of the purchase eligibility requirements.
+                 These business rules are enforced by the database functions. -->
             <small>
               Only completed purchases that have not been reviewed are
               displayed.
@@ -59,9 +69,16 @@
           </div>
 
           <!-- Rating -->
+          <!-- Group the rating options using a fieldset and legend
+               to provide a meaningful and accessible form structure. -->
           <fieldset class="form-group rating-group">
             <legend>Rating</legend>
 
+            <!-- Use radio buttons with the same name to ensure that
+                 only one rating between 1 and 5 can be selected.
+
+                 Each radio button is associated with a star label
+                 to provide an interactive rating interface. -->
             <div class="star-rating">
               <input type="radio" id="star1" name="rating" value="1" />
               <label for="star1" aria-label="1 star" title="Very Poor">★</label>
@@ -81,12 +98,19 @@
               >
             </div>
 
+            <!-- Display feedback based on the selected rating.
+                 The aria-live attribute allows assistive technologies
+                 to announce changes to the rating description. -->
             <small id="ratingText" aria-live="polite">
               Click a star to rate your experience.
             </small>
           </fieldset>
 
           <!-- Review Text -->
+          <!-- Provide a multiline input for members to describe
+               their experience with the purchased product.
+               Review content is validated by JavaScript and
+               the PostgreSQL review creation function. -->
           <div class="form-group">
             <label for="reviewText">Review Text</label>
 
@@ -99,10 +123,15 @@
 
           <!-- Action Buttons -->
           <div class="form-actions">
+            <!-- Initially disable the submission button while
+                 the review form is being initialised.
+                 JavaScript controls when submission is available. -->
             <button type="submit" id="submitBtn" class="btn-submit" disabled>
               Submit Review
             </button>
 
+            <!-- Allow members to cancel review creation and return
+                 to their personal review management page. -->
             <a href="/review/retrieve/all" class="btn-cancel"> Cancel </a>
           </div>
         </form>

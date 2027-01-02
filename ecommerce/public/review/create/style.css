@@ -1,4 +1,8 @@
 /* Review form container */
+/* Centre the review form within the page and limit its maximum width
+   to maintain readability on larger screens.
+   Use a white background, rounded corners and a subtle shadow
+   to maintain consistency with the existing HydroMax Shop design. */
 .review-form-card {
   max-width: 800px;
   margin: 20px auto;
@@ -10,6 +14,8 @@
 }
 
 /* Form field layout */
+/* Arrange each label, input and helper message vertically
+   with consistent spacing between form fields. */
 .review-form-card .form-group {
   display: flex;
   flex-direction: column;
@@ -18,6 +24,8 @@
 }
 
 /* Form labels */
+/* Use consistent font size, weight and colour
+   to distinguish labels from input content. */
 .review-form-card label {
   font-size: 15px;
   font-weight: 600;
@@ -25,6 +33,10 @@
 }
 
 /* Dropdowns and textarea */
+/* Apply consistent styling to the eligible purchase dropdown
+   and review text input.
+   Include padding and borders within the specified width
+   to prevent the input elements from overflowing the form. */
 .review-form-card select,
 .review-form-card textarea {
   width: 100%;
@@ -39,6 +51,8 @@
 }
 
 /* Focus effect */
+/* Highlight the currently focused input using a blue outline
+   and border to provide clear visual feedback. */
 .review-form-card select:focus,
 .review-form-card textarea:focus {
   outline: 2px solid #93c5fd;
@@ -46,6 +60,9 @@
 }
 
 /* Review text area */
+/* Provide sufficient space for members to write detailed reviews.
+   Allow vertical resizing while preventing horizontal resizing
+   from disrupting the form layout. */
 .review-form-card textarea {
   min-height: 150px;
   resize: vertical;
@@ -53,6 +70,8 @@
 }
 
 /* Helper text */
+/* Display supplementary instructions using smaller,
+   muted text while maintaining readability. */
 .review-form-card small {
   font-size: 13px;
   color: #64748b;
@@ -60,6 +79,9 @@
 }
 
 /* Rating fieldset */
+/* Remove the default fieldset border and padding
+   while retaining its semantic grouping of rating options.
+   Allow the fieldset to shrink within the form container. */
 .rating-group {
   border: none;
   padding: 0;
@@ -67,6 +89,7 @@
 }
 
 /* Rating heading */
+/* Style the rating legend consistently with other form labels. */
 .rating-group legend {
   font-size: 15px;
   font-weight: 600;
@@ -75,6 +98,8 @@
 }
 
 /* Star rating layout */
+/* Arrange the five interactive stars horizontally
+   with consistent spacing and vertical alignment. */
 .star-rating {
   display: flex;
   align-items: center;
@@ -82,6 +107,9 @@
 }
 
 /* Visually hide radio buttons but retain keyboard access */
+/* Hide the native radio button appearance without removing
+   the inputs from keyboard navigation.
+   Members interact with the associated star labels instead. */
 .star-rating input {
   position: absolute;
   width: 1px;
@@ -90,6 +118,9 @@
 }
 
 /* Default star appearance */
+/* Display unselected stars in a muted colour.
+   Use smooth colour and scale transitions to provide
+   visual feedback during interaction. */
 .review-form-card .star-rating label {
   font-size: 36px;
   line-height: 1.2;
@@ -101,17 +132,25 @@
 }
 
 /* Selected stars */
+/* Highlight selected stars in gold.
+   JavaScript dynamically applies the selected class to all
+   stars whose values are less than or equal to the chosen rating. */
 .review-form-card .star-rating label.selected {
   color: #f59e0b;
 }
 
 /* Hover effect */
+/* Highlight and slightly enlarge the hovered star
+   to indicate that it is an interactive rating option. */
 .review-form-card .star-rating label:hover {
   color: #f59e0b;
   transform: scale(1.15);
 }
 
 /* Keyboard focus indicator */
+/* Display a visible outline around the star label associated
+   with the focused radio button.
+   This allows keyboard users to identify the active rating option. */
 .star-rating input:focus-visible + label {
   outline: 2px solid #2563eb;
   outline-offset: 4px;
@@ -119,6 +158,8 @@
 }
 
 /* Selected rating description */
+/* Style the descriptive rating feedback that JavaScript updates
+   when a member selects a star rating. */
 #ratingText {
   color: #64748b;
   font-size: 14px;
@@ -126,6 +167,8 @@
 }
 
 /* Action buttons */
+/* Arrange the Submit Review and Cancel buttons horizontally.
+   Allow the buttons to wrap when insufficient space is available. */
 .form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -135,6 +178,8 @@
 }
 
 /* Submit button */
+/* Use a prominent blue background to distinguish
+   the primary review submission action. */
 .btn-submit {
   background-color: #2563eb;
   color: #ffffff;
@@ -146,17 +191,23 @@
   cursor: pointer;
 }
 
+/* Apply hover feedback only when the submission button is enabled. */
 .btn-submit:hover:not(:disabled) {
   background-color: #1d4ed8;
 }
 
 /* Disabled submit button */
+/* Visually indicate that review submission is unavailable.
+   JavaScript controls the disabled state while eligible purchases
+   are being retrieved or a review submission is being processed. */
 .btn-submit:disabled {
   background-color: #94a3b8;
   cursor: not-allowed;
 }
 
 /* Cancel button */
+/* Style the Cancel navigation link as a secondary action button
+   to distinguish it from the primary Submit Review button. */
 .btn-cancel {
   display: inline-block;
   padding: 11px 24px;
@@ -169,21 +220,28 @@
   text-decoration: none;
 }
 
+/* Provide subtle visual feedback when hovering over the Cancel button. */
 .btn-cancel:hover {
   background-color: #f1f5f9;
 }
 
 /* Responsive layout */
+/* Adapt the review creation form for smaller screens
+   with a viewport width of 600 pixels or less. */
 @media (max-width: 600px) {
+  /* Reduce form padding to maximise the available content space. */
   .review-form-card {
     padding: 20px;
   }
 
+  /* Stack the action buttons vertically and stretch them
+     across the available width for easier interaction. */
   .form-actions {
     flex-direction: column;
     align-items: stretch;
   }
 
+  /* Centre the Cancel button text within the expanded button. */
   .btn-cancel {
     text-align: center;
   }
