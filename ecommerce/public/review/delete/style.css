@@ -1,4 +1,7 @@
 /* Deletion warning container */
+/* Use a light red background and border to distinguish the
+   deletion warning from the rest of the review form.
+   Provide sufficient spacing before the review details. */
 .delete-warning {
     background-color: #fef2f2;
     border: 1px solid #fecaca;
@@ -8,6 +11,8 @@
 }
 
 /* Warning heading */
+/* Emphasise the deletion confirmation heading using
+   a dark red colour and a stronger font weight. */
 .delete-warning h2 {
     color: #b91c1c;
     font-size: 17px;
@@ -16,6 +21,9 @@
 }
 
 /* Warning description */
+/* Display the consequences of permanent review deletion,
+   including the removal of associated comments and replies.
+   Maintain readable text spacing within the warning container. */
 .delete-warning p {
     color: #991b1b;
     font-size: 14px;
@@ -24,6 +32,8 @@
 }
 
 /* Read-only rating label */
+/* Maintain consistent label styling with the existing
+   review creation and update forms. */
 .field-label {
     font-size: 15px;
     font-weight: 600;
@@ -31,6 +41,10 @@
 }
 
 /* Read-only star rating */
+/* Display the existing review rating using gold-coloured
+   stars with consistent spacing.
+   The star symbols are populated dynamically by JavaScript
+   and are displayed for confirmation rather than selection. */
 .readonly-stars {
     font-size: 32px;
     color: #d97706;
@@ -39,6 +53,10 @@
 }
 
 /* Read-only review text */
+/* Visually distinguish the read-only review content from
+   editable textareas using a muted background and text colour.
+   Disable resizing because the textarea is used only
+   to display the existing review before deletion. */
 .review-form-card textarea[readonly] {
     background-color: #f1f5f9;
     color: #64748b;
@@ -47,16 +65,26 @@
 }
 
 /* Delete button */
+/* Override the shared submission button background with red
+   to distinguish the destructive deletion action from
+   ordinary review creation and update actions.
+   Reuse the remaining button styles from the shared stylesheet. */
 .btn-delete-review {
     background-color: #dc2626;
 }
 
 /* Delete button hover */
+/* Apply a darker red background when the member hovers
+   over the enabled Delete Review button.
+   Exclude disabled buttons from the hover effect. */
 .btn-delete-review:hover:not(:disabled) {
     background-color: #b91c1c;
 }
 
 /* Disabled delete button */
+/* Visually indicate that the deletion action is unavailable.
+   JavaScript controls the disabled state while the selected
+   review is being retrieved or deletion is being processed. */
 .btn-delete-review:disabled {
     background-color: #94a3b8;
     cursor: not-allowed;
