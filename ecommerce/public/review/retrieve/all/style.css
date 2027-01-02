@@ -1,5 +1,7 @@
-
 /* Review list layout */
+/* Arrange dynamically generated review cards vertically
+   with consistent spacing between each review.
+   Provide separation between the review list and preceding content. */
 #reviewList {
     display: flex;
     flex-direction: column;
@@ -8,6 +10,9 @@
 }
 
 /* Individual review card */
+/* Display each review in a separate container with a white background,
+   rounded corners and a subtle shadow.
+   Maintain consistency with the existing HydroMax Shop card design. */
 .review-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -17,6 +22,8 @@
 }
 
 /* Review heading */
+/* Emphasise the unique review ID to help members distinguish
+   between individual review records. */
 .review-card h2 {
     font-size: 18px;
     color: #1e293b;
@@ -24,6 +31,14 @@
 }
 
 /* Review information */
+/* Maintain readable text colour, line height and spacing
+   for the product name, rating and review content.
+
+   Allow long, uninterrupted text to wrap within the review card
+   instead of overflowing its container.
+
+   Preserve whitespace and line breaks entered by members
+   while allowing the review content to wrap naturally. */
 .review-card p {
     color: #475569;
     line-height: 1.6;
@@ -33,6 +48,9 @@
 }
 
 /* Rating */
+/* Highlight the star rating using a gold colour and stronger
+   font weight to distinguish it from other review information.
+   Use !important to override the general review paragraph colour. */
 .review-rating {
     color: #d97706 !important;
     font-size: 18px;
@@ -40,12 +58,17 @@
 }
 
 /* Timestamp */
+/* Display the last updated timestamp using smaller, muted text
+   to distinguish supplementary information from the review content.
+   Use !important to override the general review paragraph colour. */
 .review-timestamp {
     font-size: 13px;
     color: #64748b !important;
 }
 
 /* Action buttons */
+/* Arrange the Update and Delete buttons horizontally
+   with consistent spacing and separation from the review details. */
 .review-actions {
     display: flex;
     gap: 12px;
@@ -53,6 +76,10 @@
 }
 
 /* Shared button styling */
+/* Apply common styling to both review management buttons
+   to avoid duplicating CSS properties.
+   Use a pointer cursor and smooth background colour transition
+   to provide visual feedback during interaction. */
 .btn-update,
 .btn-delete {
     padding: 10px 20px;
@@ -65,21 +92,31 @@
 }
 
 /* Update button */
+/* Use a blue background to represent the standard
+   review modification action. */
 .btn-update {
     background-color: #2563eb;
     color: white;
 }
 
+/* Apply a darker blue background when hovering over
+   the Update button to indicate interactivity. */
 .btn-update:hover {
     background-color: #1d4ed8;
 }
 
 /* Delete button */
+/* Use a red background to distinguish the destructive
+   deletion action from the review modification action.
+   JavaScript navigates the member to the deletion confirmation page
+   when this button is clicked. */
 .btn-delete {
     background-color: #dc2626;
     color: white;
 }
 
+/* Apply a darker red background when hovering over
+   the Delete button to provide visual feedback. */
 .btn-delete:hover {
     background-color: #b91c1c;
 }

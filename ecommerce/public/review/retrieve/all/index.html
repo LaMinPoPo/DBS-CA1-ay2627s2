@@ -1,10 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>My Reviews – HydroMax Shop</title>
+
+  <!-- Reuse the existing product catalogue stylesheet to maintain
+       a consistent appearance across the application.
+       Load the review-specific stylesheet for additional styling. -->
   <link rel="stylesheet" href="/product/retrieve/style.css"/>
   <link rel="stylesheet" href="/review/retrieve/all/style.css"/>
 </head>
@@ -42,14 +45,29 @@
   <main class="main-content">
 
     <!-- Stats Bar -->
+    <!-- Display the number of reviews belonging to the authenticated
+         member after the review records have been retrieved.
+         JavaScript replaces the initial loading message. -->
     <div class="stats-bar">
       <span id="reviewCount">Loading reviews...</span>
     </div>
 
     <!-- Message -->
+    <!-- Display feedback messages, including retrieval errors
+         and other relevant information.
+         Initially hide the container until feedback is available. -->
     <div id="message" class="message hidden"></div>
 
     <!-- Review List -->
+    <!-- Provide a container for dynamically displaying the reviews
+         retrieved from the authenticated review retrieval API.
+
+         JavaScript generates individual review cards containing
+         product information, ratings, review content, timestamps
+         and review management buttons.
+
+         The backend calls the PostgreSQL get_reviews function
+         to retrieve only reviews belonging to the authenticated member. -->
     <div id="reviewList"></div>
 
   </main>
@@ -59,6 +77,9 @@
     <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
   </footer>
 
+  <!-- Load the JavaScript responsible for retrieving and displaying
+       the member's reviews, handling authentication and providing
+       navigation to the review update and deletion pages. -->
   <script src="/review/retrieve/all/script.js"></script>
 
 </body>
