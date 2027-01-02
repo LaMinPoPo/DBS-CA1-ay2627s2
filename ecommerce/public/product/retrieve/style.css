@@ -268,6 +268,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.2s, transform 0.1s;
+  /* Provide additional spacing above the review or navigation button. */
   margin-top: 16px;
 }
 
@@ -325,16 +326,21 @@ body {
    Product Review Section
    ============================================================= */
 
+/* Separate the customer reviews section from the product details
+   and allow it to occupy the full available width. */
 .review-section {
     margin-top: 20px;
     width: 100%;
 }
 
+/* Style the customer reviews heading. */
 .review-section h2 {
     margin-bottom: 20px;
     color: #1e293b;
 }
 
+/* Display each review in an individual card to visually
+   separate reviews written by different members. */
 .review-card {
     background-color: #ffffff;
     border: 1px solid #e2e8f0;
@@ -343,18 +349,22 @@ body {
     margin-bottom: 16px;
 }
 
+/* Highlight the username of the review author. */
 .review-card h3 {
     color: #1e293b;
     margin-bottom: 8px;
     font-size: 16px;
 }
 
+/* Display the star rating in gold to distinguish it
+   from the review text. */
 .review-rating {
     color: #f59e0b;
     font-weight: bold;
     margin-bottom: 10px;
 }
 
+/* Improve the readability of review text. */
 .review-card p {
     line-height: 1.6;
 }
@@ -363,17 +373,24 @@ body {
    Review Comments Section
    ============================================================= */
 
+/* Separate the associated comments from the review content
+   using spacing and a horizontal border. */
 .comments-section {
     margin-top: 20px;
     padding-top: 16px;
     border-top: 1px solid #e2e8f0;
 }
 
+/* Style the comments heading and provide spacing
+   before the individual comment cards. */
 .comments-section h4 {
     margin-bottom: 12px;
     color: #334155;
 }
 
+/* Display each comment in a separate card.
+   Allow long words or uninterrupted text to wrap
+   instead of overflowing the comment container. */
 .comment-card {
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -383,11 +400,14 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* Highlight the username of the comment author. */
 .comment-card strong {
     color: #1e293b;
     font-size: 14px;
 }
 
+/* Style the comment content with consistent spacing
+   and readable text. */
 .comment-card p {
     margin-top: 6px;
     margin-bottom: 6px;
@@ -395,12 +415,17 @@ body {
     font-size: 14px;
 }
 
+/* Display the comment creation timestamp using smaller,
+   muted text and provide spacing before action buttons. */
 .comment-date {
     color: #64748b;
     font-size: 12px;
     margin-right: 12px;
 }
 
+/* Visually represent the hierarchical relationship between
+   parent comments and nested replies using indentation
+   and a vertical border. */
 .comment-replies {
     margin-top: 10px;
     margin-left: 8px;
@@ -412,6 +437,8 @@ body {
    Comment and Reply Forms
    ============================================================= */
 
+/* Provide a consistent form container for creating
+   both top-level comments and nested replies. */
 .comment-form {
     margin-top: 20px;
     padding: 16px;
@@ -420,11 +447,15 @@ body {
     border-radius: 8px;
 }
 
+/* Style the heading of the comment or reply form. */
 .comment-form h4 {
     margin-bottom: 10px;
     color: #334155;
 }
 
+/* Allow the textarea to occupy the full form width.
+   Restrict resizing to the vertical direction to prevent
+   horizontal resizing from disrupting the layout. */
 .comment-input {
     width: 100%;
     box-sizing: border-box;
@@ -436,11 +467,15 @@ body {
     resize: vertical;
 }
 
+/* Highlight the textarea when it receives focus
+   to provide clear visual feedback to the member. */
 .comment-input:focus {
     outline: 2px solid #2176ae;
     border-color: #2176ae;
 }
 
+/* Style the shared submission button used for
+   posting comments and replies. */
 .comment-submit {
     margin-top: 10px;
     padding: 10px 18px;
@@ -452,15 +487,21 @@ body {
     font-weight: bold;
 }
 
+/* Provide visual feedback when the member hovers
+   over the submission button. */
 .comment-submit:hover {
     background-color: #15577e;
 }
 
+/* Visually indicate that the submission button is disabled
+   while a comment or reply request is being processed. */
 .comment-submit:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
+/* Provide consistent spacing and text size for
+   success and error messages displayed by JavaScript. */
 .comment-message {
     margin-top: 8px;
     font-size: 14px;
@@ -470,6 +511,8 @@ body {
    Reply Button
    ============================================================= */
 
+/* Style the Reply button using an outlined appearance
+   to distinguish it from the primary submission button. */
 .reply-button {
     margin-top: 8px;
     padding: 6px 12px;
@@ -482,11 +525,14 @@ body {
     cursor: pointer;
 }
 
+/* Provide visual feedback when hovering over the Reply button. */
 .reply-button:hover {
     background-color: #2176ae;
     color: white;
 }
 
+/* Reduce the top spacing of reply forms displayed
+   inside an existing comment card. */
 .comment-card .comment-form {
     margin-top: 12px;
 }
@@ -495,6 +541,12 @@ body {
    View Product and Reviews Button
    ============================================================= */
 
+/* Style the additional navigation button that allows members
+   to open a selected product and view its associated reviews
+   and comments.
+
+   Maintain a full-width button consistent with the existing
+   product catalogue layout. */
 .btn-view-product {
     display: block;
     width: 100%;
@@ -510,12 +562,16 @@ body {
     transition: background-color 0.2s;
 }
 
+/* Highlight the product navigation button on hover. */
 .btn-view-product:hover {
     background-color: #2176ae;
     color: white;
 }
 
 /* Comment deletion button */
+
+/* Use red styling to distinguish the destructive Delete action
+   from other comment management actions. */
 .delete-button {
     background: transparent;
     color: #dc2626;
@@ -528,17 +584,26 @@ body {
     cursor: pointer;
 }
 
+/* Apply hover feedback only when the Delete button is enabled. */
 .delete-button:hover:not(:disabled) {
     background-color: #dc2626;
     color: white;
 }
 
+/* Visually indicate that the Delete button is unavailable
+   while a deletion request is being processed. */
 .delete-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 /* Collapse and expand nested replies */
+
+/* Provide a lightweight, link-style button for expanding
+   or collapsing nested replies and additional top-level comments.
+
+   The actual visibility is controlled by JavaScript using
+   the existing hidden CSS class. */
 .toggle-replies-button {
     display: block;
     margin-top: 12px;
@@ -550,6 +615,8 @@ body {
     cursor: pointer;
 }
 
+/* Underline the visibility control on hover to indicate
+   that it is an interactive element. */
 .toggle-replies-button:hover {
     text-decoration: underline;
 }
